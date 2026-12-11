@@ -26,7 +26,7 @@ A regra é aplicada só no cliente: o Apps Script não tem como conferir a colet
 
 ## Revisão de 11/12/2026: nome do jogador para o brinde
 
-O jogo participa de um projeto que dá um brinde a quem jogar, e a equipe precisa do nome dessas pessoas. No **primeiro "Jogar" de cada navegador** aparece a tela "Como você se chama?", com o aviso de que o nome fica numa planilha só para a entrega do brinde. O nome vai para a aba **Jogadores** da mesma planilha (`Jogadores-Testes` em localhost), pelo mesmo Apps Script: `id · nome · primeiroAcesso · aparelho` (celular ou PC).
+O jogo participa de um projeto que dá um brinde a quem jogar, e a equipe precisa do nome dessas pessoas. No **primeiro "Jogar" de cada navegador** aparece a tela "Qual é o seu nome completo?", com o aviso de que o nome fica numa planilha só para a entrega do brinde. O nome vai para a aba **Jogadores** da mesma planilha (`Jogadores-Testes` em localhost), pelo mesmo Apps Script: `id · nome · primeiroAcesso · aparelho` (celular ou PC).
 
 - **"Primeira vez" = este navegador ainda não tem um jogador salvo** (id aleatório no `localStorage`). Aba anônima, outro navegador ou aparelho, ou limpar os dados do site contam como primeira vez de novo; o Safari do iPhone também apaga esses dados após 7 dias sem abrir o site. Duplicados se resolvem na planilha.
 - Sem impressão digital do navegador: não é confiável e coleta mais dados do que o brinde precisa.
