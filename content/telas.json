@@ -17,9 +17,9 @@
     "ranking": "Ranking"
   },
   "jogador": {
-    "titulo": "Como você se chama?",
-    "aviso": "Seu nome fica guardado numa planilha do projeto só para a entrega do brinde. Ele não aparece no jogo nem no Ranking.",
-    "nomeInvalido": "Escreva seu nome (pelo menos 2 letras).",
+    "titulo": "Qual é o seu nome completo?",
+    "aviso": "Escreva nome e sobrenome. Seu nome fica guardado numa planilha do projeto só para a entrega do brinde. Ele não aparece no jogo nem no Ranking.",
+    "nomeInvalido": "Escreva seu nome completo.",
     "continuar": "Continuar",
     "voltar": "Voltar ao menu"
   },

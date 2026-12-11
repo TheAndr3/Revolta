@@ -68,7 +68,7 @@ Registro das decisões tomadas na sessão de planejamento (18/11/2026), que serv
 ## Fluxo de telas
 - **"Toque para começar"** (capa; destrava o áudio no celular).
 - **Menu principal:** Jogar · Arquivo da Resistência · Sobre o projeto. Sem opções e sem créditos.
-- **Nome do jogador:** no primeiro "Jogar" de cada navegador, "Como você se chama?" antes da introdução; o nome vai para a aba Jogadores da planilha, para a entrega do brinde do projeto (ADR 0008, revisão de 11/12/2026).
+- **Nome do jogador:** no primeiro "Jogar" de cada navegador, "Qual é o seu nome completo?" antes da introdução; o nome vai para a aba Jogadores da planilha, para a entrega do brinde do projeto (ADR 0008, revisão de 11/12/2026).
 - **Introdução:** ~~3 quadros~~ → **7 quadros** ilustrados em sequência (`01` a `07`), na primeira vez que se joga (dá para voltar, avançar ou pular; detalhes em [`intro.md`](intro.md)).
 - **Seleção de Fase:** lista linear das Fases (hoje só a Fase 1), desbloqueio em sequência, mostrando se o Habitante foi resgatado; dá para rejogar.
 - **HUD:** Provas x/3 · ícone do Habitante (cinza/colorido) · botão de pausa.
