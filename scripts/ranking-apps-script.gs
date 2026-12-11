@@ -13,14 +13,23 @@
  * API:
  *   GET  ?acao=top&fase=fase-01&aba=Tempos  → { ok, top: [{ letras, tempoMs, gravadoEm }] }
  *   POST (text/plain) { id, faseId, letras, tempoMs, aba } → { ok, top }
+ *   POST (text/plain) { tipo: 'jogador', id, nome, primeiroAcesso, aparelho, aba } → { ok }
  *
  * A planilha guarda tudo o que recebe e nunca apaga; o top 10 é calculado na leitura.
  * Tempo falso? Apague a linha na planilha.
+ *
+ * Jogadores (brinde do projeto): uma linha por navegador, gravada no primeiro "Jogar".
+ * O script só grava nessa aba; nenhuma chamada devolve os nomes.
  */
 
 /** Abas aceitas: o jogo em localhost grava em "Testes". */
 var ABAS = ['Tempos', 'Testes'];
 var CABECALHO = ['id', 'faseId', 'letras', 'tempoMs', 'gravadoEm'];
+/** Abas dos jogadores: o jogo em localhost grava em "Jogadores-Testes". */
+var ABAS_JOGADORES = ['Jogadores', 'Jogadores-Testes'];
+var CABECALHO_JOGADORES = ['id', 'nome', 'primeiroAcesso', 'aparelho'];
+var APARELHOS = ['celular', 'PC'];
+var NOME_MAXIMO = 60;
 var TAMANHO_RANKING = 10;
 /** 2 horas: acima disso não é uma Tentativa de verdade. */
 var TEMPO_MAXIMO_MS = 2 * 60 * 60 * 1000;
@@ -47,6 +56,8 @@ function doPost(e) {
   } catch (erro) {
     return responder({ ok: false, erro: 'JSON inválido' });
   }
+
+  if (dados && dados.tipo === 'jogador') return gravarJogador(dados);
 
   var erro = validar(dados);
   if (erro) return responder({ ok: false, erro: erro });
@@ -75,15 +86,52 @@ function validar(d) {
   return null;
 }
 
+function gravarJogador(d) {
+  var nome = typeof d.nome === 'string' ? d.nome.replace(/\s+/g, ' ').trim() : '';
+  if (typeof d.id !== 'string' || d.id.length < 8 || d.id.length > 64) {
+    return responder({ ok: false, erro: 'id inválido' });
+  }
+  if (nome.length < 2 || nome.length > NOME_MAXIMO) {
+    return responder({ ok: false, erro: 'nome inválido' });
+  }
+  if (APARELHOS.indexOf(d.aparelho) < 0) {
+    return responder({ ok: false, erro: 'aparelho inválido' });
+  }
+  var primeiroAcesso = new Date(d.primeiroAcesso);
+  if (isNaN(primeiroAcesso.getTime())) primeiroAcesso = new Date();
+
+  var trava = LockService.getScriptLock();
+  trava.waitLock(10000);
+  try {
+    var nomeAba = ABAS_JOGADORES.indexOf(d.aba) >= 0 ? d.aba : ABAS_JOGADORES[0];
+    var aba = criarAba(nomeAba, CABECALHO_JOGADORES);
+    // Reenvio (a resposta anterior se perdeu): o mesmo navegador não vira outra linha.
+    if (!idJaGravado(aba, d.id)) {
+      aba.appendRow([d.id, textoSeguro(nome), primeiroAcesso, d.aparelho]);
+    }
+    return responder({ ok: true });
+  } finally {
+    trava.releaseLock();
+  }
+}
+
+/** Texto que começa com = + - @ viraria fórmula na planilha: grava como texto. */
+function textoSeguro(texto) {
+  return /^[=+\-@]/.test(texto) ? "'" + texto : texto;
+}
+
 function obterAba(nome) {
-  var nomeAba = ABAS.indexOf(nome) >= 0 ? nome : ABAS[0];
+  return criarAba(ABAS.indexOf(nome) >= 0 ? nome : ABAS[0], CABECALHO);
+}
+
+function criarAba(nomeAba, cabecalho) {
   var planilha = SpreadsheetApp.getActiveSpreadsheet();
   var aba = planilha.getSheetByName(nomeAba);
   if (!aba) {
     aba = planilha.insertSheet(nomeAba);
   }
   if (aba.getLastRow() === 0) {
-    aba.appendRow(CABECALHO);
+    aba.appendRow(cabecalho);
     aba.setFrozenRows(1);
   }
   return aba;
@@ -95,10 +143,13 @@ function lerLinhas(aba) {
   return aba.getRange(2, 1, ultima - 1, CABECALHO.length).getValues();
 }
 
+/** O id fica sempre na 1ª coluna, nas abas do Ranking e na dos jogadores. */
 function idJaGravado(aba, id) {
-  var linhas = lerLinhas(aba);
-  for (var i = 0; i < linhas.length; i++) {
-    if (linhas[i][0] === id) return true;
+  var ultima = aba.getLastRow();
+  if (ultima < 2) return false;
+  var ids = aba.getRange(2, 1, ultima - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (ids[i][0] === id) return true;
   }
   return false;
 }

@@ -56,6 +56,30 @@
       </div>
     </section>
 
+    <!-- Primeiro "Jogar" neste navegador: pede o nome para a entrega do brinde. -->
+    <section id="tela-nome" class="tela" aria-labelledby="titulo-nome" hidden>
+      <form id="form-nome" class="tela-conteudo form-nome" novalidate>
+        <h1 id="titulo-nome"><label for="campo-nome" data-texto="jogador.titulo">Como você se chama?</label></h1>
+        <input
+          id="campo-nome"
+          name="nome"
+          type="text"
+          autocomplete="name"
+          autocapitalize="words"
+          enterkeyhint="go"
+          maxlength="60"
+          required
+          aria-describedby="aviso-nome erro-nome"
+        />
+        <p id="aviso-nome" class="aviso-nome" data-texto="jogador.aviso"></p>
+        <p id="erro-nome" class="erro-nome" role="alert" hidden data-texto="jogador.nomeInvalido"></p>
+        <button type="submit" class="btn-primario btn-grande" data-texto="jogador.continuar">Continuar</button>
+        <button type="button" class="btn-secundario" data-ir-para="menu" data-texto="jogador.voltar">
+          Voltar ao menu
+        </button>
+      </form>
+    </section>
+
     <section id="tela-arquivo" class="tela tela-longa" aria-labelledby="titulo-arquivo" hidden>
       <div class="tela-conteudo tela-conteudo-larga">
         <h1 id="titulo-arquivo" data-texto="arquivo.titulo">Arquivo da Resistência</h1>
