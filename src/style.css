@@ -184,6 +184,13 @@ p {
   border-block-start: 1px solid var(--cor-borda);
 }
 
+/* Na tela de toque o aviso de comandos some: os atalhos são de teclado. */
+@media (pointer: coarse) {
+  .rodape {
+    display: none;
+  }
+}
+
 .btn-secundario {
   padding: 0.35rem 0.85rem;
   border-radius: 6px;
