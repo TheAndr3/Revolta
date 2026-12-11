@@ -24,6 +24,16 @@ No Modo speedrun a tela continua limpa, sem contador de Almas nem aviso de Habit
 
 A regra é aplicada só no cliente: o Apps Script não tem como conferir a coleta, assim como já não confere o tempo. O piso de 6,7 s continua valendo como limite inferior (uma Tentativa perfeita é bem mais longa que a rota mínima).
 
+## Revisão de 11/12/2026: nome do jogador para o brinde
+
+O jogo participa de um projeto que dá um brinde a quem jogar, e a equipe precisa do nome dessas pessoas. No **primeiro "Jogar" de cada navegador** aparece a tela "Como você se chama?", com o aviso de que o nome fica numa planilha só para a entrega do brinde. O nome vai para a aba **Jogadores** da mesma planilha (`Jogadores-Testes` em localhost), pelo mesmo Apps Script: `id · nome · primeiroAcesso · aparelho` (celular ou PC).
+
+- **"Primeira vez" = este navegador ainda não tem um jogador salvo** (id aleatório no `localStorage`). Aba anônima, outro navegador ou aparelho, ou limpar os dados do site contam como primeira vez de novo; o Safari do iPhone também apaga esses dados após 7 dias sem abrir o site. Duplicados se resolvem na planilha.
+- Sem impressão digital do navegador: não é confiável e coleta mais dados do que o brinde precisa.
+- O jogo não espera a planilha: o jogador é salvo antes e o envio é tentado de novo a cada abertura até o script confirmar (inclusive enquanto o script antigo, que recusa o pedido, ainda estiver publicado).
+- O script só grava nessa aba e nenhuma chamada devolve os nomes. Nome que começa com `=`, `+`, `-` ou `@` é gravado como texto, para não virar fórmula.
+- Não há proteção contra nomes falsos (a URL é pública): a entrega do brinde confere na hora.
+
 ## Consequences
 
 - Não há proteção real contra trapaça: a URL é pública e o JS também. O script só barra o óbvio (3 letras A–Z, Fase conhecida, tempo inteiro em ms entre um piso e 2 h) e grava com `LockService`. O Apps Script não informa o IP, então não há limite por pessoa. Tempo falso se apaga na planilha.

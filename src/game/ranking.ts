@@ -55,11 +55,14 @@ function obterStoragePadrao(): StorageBasico | null {
   }
 }
 
-function abaDoAmbiente(): Aba {
+/** O jogo roda na máquina de quem desenvolve: grava nas abas de teste da planilha. */
+export function ambienteLocal(): boolean {
   const host = typeof location !== 'undefined' ? location.hostname : '';
-  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.localhost')
-    ? 'Testes'
-    : 'Tempos';
+  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.localhost');
+}
+
+function abaDoAmbiente(): Aba {
+  return ambienteLocal() ? 'Testes' : 'Tempos';
 }
 
 function novoId(): string {

@@ -29,6 +29,8 @@ import {
   type EntradaRanking,
 } from './core/ranking';
 import { criarClienteRanking } from './game/ranking';
+import { aparelhoPorToque, nomeValido } from './core/jogador';
+import { criarRegistroJogador } from './game/jogador';
 import { renderizarListaRanking } from './game/rankingTela';
 import { criarRepositorioProgresso } from './game/armazenamentoProgresso';
 import { sonsDoEvento } from './core/audio';
@@ -56,6 +58,7 @@ const DURACAO_AVISO_PROVA_MS = 7000;
 type NomeTela =
   | 'capa'
   | 'menu'
+  | 'nome'
   | 'intro'
   | 'arquivo'
   | 'sobre'
@@ -68,6 +71,7 @@ type NomeTela =
 const NOMES_TELA: readonly NomeTela[] = [
   'capa',
   'menu',
+  'nome',
   'intro',
   'arquivo',
   'sobre',
@@ -222,6 +226,12 @@ function iniciar(): void {
   const ranking = criarClienteRanking();
   // O que ficou de sessões anteriores (offline, aba fechada) vai agora, em segundo plano.
   void ranking.esvaziarCaixaDeSaida();
+  const jogador = criarRegistroJogador();
+  // Nome informado antes, mas que a planilha ainda não confirmou.
+  void jogador.enviarPendente();
+  const formNome = elemento<HTMLFormElement>('form-nome');
+  const campoNome = elemento<HTMLInputElement>('campo-nome');
+  const erroNome = elemento('erro-nome');
   /** Incrementado a cada Fase iniciada/encerrada, para descartar carregamentos obsoletos. */
   let geracaoSessao = 0;
 
@@ -1007,6 +1017,46 @@ function iniciar(): void {
     },
   });
 
+  // Na primeira vez que se clica em Jogar, a introdução vem antes da Fase.
+  const seguirParaJogo = () => {
+    if (progresso.introVista()) {
+      entrarNoJogo();
+    } else {
+      mostrarTela('intro');
+      intro.iniciar();
+    }
+  };
+
+  const pedirNome = () => {
+    campoNome.value = '';
+    campoNome.removeAttribute('aria-invalid');
+    erroNome.hidden = true;
+    mostrarTela('nome');
+    campoNome.focus({ preventScroll: true });
+  };
+
+  formNome.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    if (!nomeValido(campoNome.value)) {
+      erroNome.hidden = false;
+      campoNome.setAttribute('aria-invalid', 'true');
+      campoNome.focus();
+      return;
+    }
+    const telaDeToque = window.matchMedia?.('(pointer: coarse)').matches === true;
+    jogador.registrar(campoNome.value, aparelhoPorToque(telaDeToque));
+    void jogador.enviarPendente();
+    campoNome.blur();
+    seguirParaJogo();
+  });
+
+  campoNome.addEventListener('input', () => {
+    if (!erroNome.hidden && nomeValido(campoNome.value)) {
+      erroNome.hidden = true;
+      campoNome.removeAttribute('aria-invalid');
+    }
+  });
+
   montarSobre(elemento('titulo-sobre'), elemento('sobre-conteudo'));
   montarComoJogar(elemento('como-jogar-conteudo'), resolverUrlAsset);
 
@@ -1042,12 +1092,11 @@ function iniciar(): void {
     if (!alvo) return;
     const destino = alvo.dataset.irPara as NomeTela | 'jogar' | undefined;
     if (destino === 'jogar') {
-      // Na primeira vez que se clica em Jogar, a introdução vem antes da Fase.
-      if (progresso.introVista()) {
-        entrarNoJogo();
+      // Na primeira vez neste navegador, o nome vem antes de tudo (brinde do projeto).
+      if (jogador.atual()) {
+        seguirParaJogo();
       } else {
-        mostrarTela('intro');
-        intro.iniciar();
+        pedirNome();
       }
     } else if (destino === 'selecao') {
       irParaSelecao();
